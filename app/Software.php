@@ -12,7 +12,7 @@ class Software extends Model
      * @var array
      */
     protected $fillable = [
-        'identifier', 'pin', 'url', 'identifier_payroll', 'pin_payroll', 'url_payroll', 'identifier_eqdocs', 'pin_eqdocs', 'url_eqdocs'
+        'identifier', 'pin', 'test_set_id', 'url', 'identifier_payroll', 'pin_payroll', 'url_payroll', 'identifier_eqdocs', 'pin_eqdocs', 'url_eqdocs'
     ];
 
     /**

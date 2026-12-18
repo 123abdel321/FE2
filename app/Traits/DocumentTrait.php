@@ -947,7 +947,6 @@ trait DocumentTrait
         $GuardarEn = false,
         $batch = false
     ) {
-
         $dir = preg_replace("/[\r\n|\n|\r]+/", "", "zip/{$resolution->company_id}");
 
         $nameXML = preg_replace(

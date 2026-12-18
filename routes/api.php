@@ -11,14 +11,16 @@
 */
 
 // UBL 2.1
-Route::prefix('/ubl2.1')->group(function () {
-    Route::get('/emailconfig', 'Api\ConfigurationController@emailconfig');
-
+// Administración del API: requiere APIDIAN_ADMIN_TOKEN (ver config/apidian.php)
+Route::prefix('/ubl2.1')->middleware('admin.api')->group(function () {
     // Configuration
     Route::prefix('/config')->group(function () {
         Route::post('/{nit}/{dv?}', 'Api\ConfigurationController@store');
         Route::post('/delete/{nit}/{email}', 'Api\ConfigurationController@destroyCompany');
     });
+
+    // Crear empresa con códigos DIAN (PortafolioERP)
+    Route::post('/habilitacion/empresa', 'Api\HabilitacionController@crearEmpresa');
 
     // Plan
     Route::put('/plan', 'Api\ConfigurationController@storePlan');
@@ -29,7 +31,10 @@ Route::prefix('/ubl2.1')->group(function () {
     Route::put('/administrator', 'Api\ConfigurationController@storeAdministrator');
     Route::get('/administrator/query/{nit?}', 'Api\ConfigurationController@queryAdministrator');
     Route::get('/administrator/queryusersbyadmin/{nit}', 'Api\ConfigurationController@queryUsersByAdministrator');
+});
 
+// Firma y envío con certificado propio: requiere token de empresa
+Route::prefix('/ubl2.1')->middleware('auth:api')->group(function () {
     // Sign Document XML
     Route::prefix('/signdocument')->group(function () {
         Route::post('/', 'Api\SignDocumentController@signdocument');
@@ -50,6 +55,14 @@ Route::prefix('/ubl2.1')->group(function () {
 });
 
 Route::middleware('auth:api')->group(function () {
+
+    // Habilitación DIAN de la empresa dueña del token (PortafolioERP)
+    Route::prefix('/ubl2.1/habilitacion')->group(function () {
+        Route::post('/enlace', 'Api\HabilitacionController@enlace');
+        Route::post('/automatica', 'Api\HabilitacionController@automatica');
+        Route::put('/', 'Api\HabilitacionController@configurar');
+        Route::get('/estado', 'Api\HabilitacionController@estado');
+    });
 
     Route::get('reload-pdf/{identification}/{file}/{cufe}', 'Api\DownloadController@reloadPdf');
 
@@ -92,6 +105,7 @@ Route::middleware('auth:api')->group(function () {
 
         // Configuration
         Route::prefix('/config')->group(function () {
+            Route::get('/', 'Api\ConsultaConfiguracionController');
             Route::put('/software', 'Api\ConfigurationController@storeSoftware');
             Route::put('/softwarepayroll', 'Api\ConfigurationController@storeSoftware');
             Route::put('/softwareeqdocs', 'Api\ConfigurationController@storeSoftware');

@@ -11,7 +11,8 @@
 |
 */
 /**/
-Auth::routes();
+// Sin registro público: cualquiera podía crear cuenta y ver los tokens de las empresas.
+Auth::routes(['register' => false]);
 Route::get('/ownerapilogin', 'OwnerApiLoginController@ShowOwnerLoginForm');
 Route::get('/okownerlogin', 'OwnerApiLoginController@PasswordOwnerVerify')->name('homeowner');
 Route::get('/okownersearch', 'OwnerApiLoginController@OwnerSearch')->name('ownersearch');
@@ -52,9 +53,17 @@ Route::get('/accept-reject-document/{company_idnumber}/{customer_idnumber}/{pref
 
 Route::get('/listings', 'ListingController@index');
 Route::get('/portal', 'ListingController@index');
-Route::get('/', 'HomeController@index')->name('home');
+Route::get('/', 'HomeController@index')->middleware(['auth', 'panel.admin'])->name('home');
 
-Route::group(['middleware' => 'auth'], function() {
+Route::group(['middleware' => ['auth', 'panel.admin']], function() {
+    // Asistente de habilitación ante la DIAN
+    Route::get('habilitacion', 'HabilitacionController@index')->name('habilitacion.index');
+    Route::get('habilitacion/nueva', 'HabilitacionController@create')->name('habilitacion.create');
+    Route::post('habilitacion', 'HabilitacionController@store')->name('habilitacion.store');
+    Route::get('habilitacion/{company}', 'HabilitacionController@show')->name('habilitacion.show');
+    Route::post('habilitacion/{company}/certificado', 'HabilitacionController@certificado')->name('habilitacion.certificado');
+    Route::post('habilitacion/{company}/dian', 'HabilitacionController@dian')->name('habilitacion.dian');
+
     Route::get('/home', 'HomeController@index')->name('home');
     Route::get('/documents', 'HomeController@listDocuments')->name('listdocuments');
     Route::get('/taxes', 'HomeController@listTaxes')->name('listtaxes');

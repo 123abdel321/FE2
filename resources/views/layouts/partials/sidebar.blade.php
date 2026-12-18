@@ -45,11 +45,17 @@ $cust_id = $path[2];
                                     </a>
                                 </li>
                                 <li class="{{ ($path[0] === 'tags')?'nav-active':'' }}">
-                                    <a class="nav-link" href="{{route('configuration_admin')}}">
+                                    <a class="nav-link" href="{{route('habilitacion.create')}}">
                                         Nuevo
                                     </a>
                                 </li>
                             </ul>
+                        </li>
+                        <li class="{{ ($path[0] === 'habilitacion')?'nav-active':'' }}">
+                            <a class="nav-link" href="{{route('habilitacion.index')}}">
+                                <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                <span>Habilitación DIAN</span>
+                            </a>
                         </li>
                     @else
                         <li class="{{ ($path[0] === 'dashboard')?'nav-active':'nav-active' }}">

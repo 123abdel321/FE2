@@ -70,20 +70,6 @@ class ConfigurationController extends Controller
         }
     }
 
-    public function emailconfig()
-    {
-        return [
-            'message' => 'Configuracion de envios de e-mail',
-            'success' => true,
-            'MAIL_DRIVER' => env('MAIL_DRIVER'),
-            'MAIL_HOST' => env('MAIL_HOST'),
-            'MAIL_PORT' => env('MAIL_PORT'),
-            'MAIL_USERNAME' => env('MAIL_USERNAME'),
-            'MAIL_PASSWORD' => env('MAIL_PASSWORD'),
-            'MAIL_ENCRYPTION' => env('MAIL_ENCRYPTION'),
-        ];
-    }
-
     /**
      * Store.
      *
@@ -104,8 +90,8 @@ class ConfigurationController extends Controller
         DB::beginTransaction();
 
         try {
-//            $password = Str::random(80);
-            $password = $nit;
+            // Antes era el NIT: cualquiera podía entrar al panel o calcular el token.
+            $password = Str::random(40);
 
             if(count(Company::where('identification_number', '=', $nit)->get()) > 0)
             {
@@ -131,7 +117,7 @@ class ConfigurationController extends Controller
                 if($user->id_administrator == null && isset($request->id_administrator) && $request->id_administrator != null)
                   $user->id_administrator = $request->id_administrator;
 
-                $user->api_token = hash('sha256', $password);
+                $user->api_token = Str::random(80);
 
                 if(isset($request->type_plan_id))
                     $start_plan_date = Carbon::now()->format('Y-m-d H:i');
@@ -458,27 +444,17 @@ class ConfigurationController extends Controller
     public function storeCertificate(ConfigurationCertificateRequest $request)
     {
         try {
-            if (!base64_decode($request->certificate, true)) {
-                throw new Exception('The given data was invalid.');
+            $certificateBinary = base64_decode($request->certificate, true);
+            if (!$certificateBinary) {
+                throw new Exception('El certificado no llegó en base64 válido.');
             }
-            if (!openssl_pkcs12_read($certificateBinary = base64_decode($request->certificate), $certificate, $request->password)) {
-                throw new Exception('The certificate could not be read.');
-            }
+            // Convierte los .p12 con cifrado antiguo, que OpenSSL 3 no puede leer
+            $certificateBinary = app(\App\Services\CertificadoP12::class)->normalizar($certificateBinary, $request->password);
         } catch (Exception $e) {
-            if (false == ($error = openssl_error_string())) {
-                return response([
-                    'message' => $e->getMessage(),
-                    'errors' => [
-                        'certificate' => 'The base64 encoding is not valid.',
-                    ],
-                ], 422);
-            }
-
             return response([
                 'message' => $e->getMessage(),
                 'errors' => [
-                    'certificate' => $error,
-                    'password' => $error,
+                    'certificate' => $e->getMessage(),
                 ],
             ], 422);
         }

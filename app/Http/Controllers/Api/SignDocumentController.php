@@ -53,7 +53,7 @@ class SignDocumentController extends Controller
             ], 422);
         }
 
-        $name = "{$request->password}.p12";
+        $name = "tmp_".\Illuminate\Support\Str::random(40).".p12";
         Storage::put("certificates/{$name}", $certificateBinary);
 
         // Create XML

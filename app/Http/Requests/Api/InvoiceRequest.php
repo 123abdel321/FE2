@@ -25,15 +25,12 @@ class InvoiceRequest extends FormRequest
      */
     public function rules()
     {
-        
         $this->resolution = auth()->user()->company->resolutions
             ->where('type_document_id', ($this->type_document_id==2?1:$this->type_document_id))
             ->where("prefix", $this->prefix)
             ->where('from', '<=', $this->number)
             ->where('to', '>=', $this->number)
             ->first();
-
-        // dd($this->resolution);
 
         $numberRules = ['required', 'integer'];
 
