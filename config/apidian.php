@@ -27,6 +27,13 @@ return [
     | web. Las empresas también son usuarios, así que sin esta lista cualquiera
     | de ellas vería los tokens de las demás.
     */
+    /*
+    | NIT (sin dígito de verificación) de la empresa con cuyo certificado se
+    | consultan adquirientes en la DIAN desde la ruta de administración
+    | /consult/acquirer-admin. Es la de PortafolioERP.
+    */
+    'consulta_nit' => env('APIDIAN_CONSULTA_NIT'),
+
     'panel_admins' => array_values(array_filter(array_map(
         fn ($email) => strtolower(trim($email)),
         explode(',', (string) env('APIDIAN_PANEL_ADMINS', ''))

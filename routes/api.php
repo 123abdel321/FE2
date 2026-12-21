@@ -22,6 +22,9 @@ Route::prefix('/ubl2.1')->middleware('admin.api')->group(function () {
     // Crear empresa con códigos DIAN (PortafolioERP)
     Route::post('/habilitacion/empresa', 'Api\HabilitacionController@crearEmpresa');
 
+    // Consulta de adquirientes en la DIAN con el certificado de PortafolioERP (APIDIAN_CONSULTA_NIT)
+    Route::post('/consult/acquirer-admin', 'Api\DianConsultController@getAcquirerAdmin');
+
     // Plan
     Route::put('/plan', 'Api\ConfigurationController@storePlan');
     Route::get('/plan/query/{id?}', 'Api\ConfigurationController@queryPlan');

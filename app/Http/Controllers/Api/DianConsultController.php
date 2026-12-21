@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Company;
 use App\Http\Controllers\Controller;
 use App\Services\GetAcquirerService;
 use Illuminate\Http\Request;
@@ -10,14 +11,35 @@ use Illuminate\Support\Facades\Log;
 
 class DianConsultController extends Controller
 {
+    /** Consulta con el certificado de la empresa dueña del token. */
     public function getAcquirer(Request $request)
+    {
+        return $this->consultar($request, auth()->user()->company);
+    }
+
+    /**
+     * Consulta con el certificado de la empresa de APIDIAN_CONSULTA_NIT (PortafolioERP).
+     * Ruta de administración: la usa PortafolioERP para validar nits de empresas que aún no tienen conexión propia.
+     */
+    public function getAcquirerAdmin(Request $request)
+    {
+        $nit = (string) config('apidian.consulta_nit');
+        if ($nit === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Falta APIDIAN_CONSULTA_NIT: la empresa con la que se consulta en la DIAN.',
+            ], 422);
+        }
+
+        return $this->consultar($request, Company::where('identification_number', $nit)->first());
+    }
+
+    private function consultar(Request $request, ?Company $company)
     {
         $request->validate([
             'identification_type' => 'required|string|in:11,12,13,21,22,31,41,42,47,48,50,91',
             'identification_number' => 'required|string|max:20',
         ]);
-
-        $company = auth()->user()->company;
 
         if (
             !$company ||
